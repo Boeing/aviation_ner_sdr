@@ -44,15 +44,12 @@ class NerTokenization:
                 retokenized.append(tok)
 
             else:
-                while True:
-                    try:
-                        if tok[0] in self.tok_initial:
-                            punc, tok = tok[0], tok[1:]
-                            retokenized.append(punc)
-                        else:
-                            retokenized.append(tok)
-                            break
-                    except:
+                while tok:
+                    if tok[0] in self.tok_initial:
+                        punc, tok = tok[0], tok[1:]
+                        retokenized.append(punc)
+                    else:
+                        retokenized.append(tok)
                         break
 
         return retokenized

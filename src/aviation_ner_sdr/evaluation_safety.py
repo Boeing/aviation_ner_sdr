@@ -9,11 +9,11 @@ from gliner import GLiNER
 import pandas as pd
 import json
 import re
+from pathlib import Path
 from nervaluate import Evaluator
 
-model = GLiNER.from_pretrained("safety_NER_BIO", local_files_only=True)
-
-test_json_path = "../../Dataset/BIO/test.10.23.bio.json"
+# Resolve relative to the repo, not the current working directory.
+test_json_path = str(Path(__file__).resolve().parents[2] / "Dataset" / "BIO" / "test.10.23.bio.json")
 
 entity_types = ["B-prod", "I-prod", "B-loc", "I-loc", "B-pcon", "I-pcon", "B-sit", "I-sit", "B-act", "I-act", "B-bird", "I-bird", "B-flt", "I-flt"]
 entity_types = [etype.lower() for etype in entity_types]
@@ -66,7 +66,18 @@ def tokenize_with_offsets(text):
         tokens_with_offsets[(start, end)] = (match.group(), "O")
     return tokens_with_offsets
 
-def generate_pred_test_tags(entity_types):
+def to_nervaluate_tag(tag):
+    """Normalize a BIO tag for nervaluate.
+
+    nervaluate only treats an exact "O" as outside and an uppercase "B" prefix as
+    the start of a new entity, so "o" / "b-prod" would be mis-parsed.
+    """
+    if tag.lower() == "o":
+        return "O"
+    prefix, _, ent_type = tag.partition("-")
+    return f"{prefix.upper()}-{ent_type.lower()}"
+
+def generate_pred_test_tags(model, entity_types):
     labels = entity_types
     labels = [l.lower() for l in labels]
 
@@ -112,31 +123,36 @@ def generate_pred_test_tags(entity_types):
     print("total_pred:", total_counter)
     print("miss_counter: ", miss_counter)
 
-    print(miss_counter/total_counter)
+    if total_counter:
+        print(miss_counter/total_counter)
     return bio_tag_pred_list, bio_tag_gold_list
 
 
 ### evaluation ##
-bio_tag_pred_list, bio_tag_gold_list = generate_pred_test_tags(entity_types)
+if __name__ == "__main__":
+    model = GLiNER.from_pretrained("safety_NER_BIO", local_files_only=True)
+    bio_tag_pred_list, bio_tag_gold_list = generate_pred_test_tags(model, entity_types)
+    bio_tag_pred_list = [[to_nervaluate_tag(t) for t in doc] for doc in bio_tag_pred_list]
+    bio_tag_gold_list = [[to_nervaluate_tag(t) for t in doc] for doc in bio_tag_gold_list]
 
-entity_types = ['sit', 'flt', 'prod', 'pcon', 'loc', 'act', 'bird']
+    entity_types = ['sit', 'flt', 'prod', 'pcon', 'loc', 'act', 'bird']
 
-evaluator = Evaluator(bio_tag_gold_list, bio_tag_pred_list, tags=entity_types, loader="list")
-results, results_by_tag, result_indices, result_indices_by_tag = evaluator.evaluate()
-print(results_by_tag)
+    # Requires nervaluate 0.2.x; 1.x changed evaluate() to return a dict.
+    evaluator = Evaluator(bio_tag_gold_list, bio_tag_pred_list, tags=entity_types, loader="list")
+    results, results_by_tag, result_indices, result_indices_by_tag = evaluator.evaluate()
+    print(results_by_tag)
 
-precision = "precision"
-recall = "recall"
-f1 = "f1"
+    precision = "precision"
+    recall = "recall"
+    f1 = "f1"
 
-metrics = ["strict", "ent_type"]
+    metrics = ["strict", "ent_type"]
 
-for this_ent in results_by_tag:
-    for m in metrics:
-        # print(results_per_tag[this_ent])
-        p = results_by_tag[this_ent][m][precision]
-        r = results_by_tag[this_ent][m][recall]
-        f = results_by_tag[this_ent][m][f1]
-        print(f"{this_ent} {m}: precision: {round(p, 2)} recall: {round(r, 2)} f-score {round(f, 2)}")
-    print()
+    for this_ent in results_by_tag:
+        for m in metrics:
+            p = results_by_tag[this_ent][m][precision]
+            r = results_by_tag[this_ent][m][recall]
+            f = results_by_tag[this_ent][m][f1]
+            print(f"{this_ent} {m}: precision: {round(p, 2)} recall: {round(r, 2)} f-score {round(f, 2)}")
+        print()
 
