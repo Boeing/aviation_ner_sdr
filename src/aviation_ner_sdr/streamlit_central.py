@@ -3,6 +3,7 @@
     Developed by Daniel Whyatt, Boeing AI & ML
 '''
 
+import html
 import streamlit as st
 from run_newnerzero import NERTagging
 
@@ -35,6 +36,7 @@ def style_text(tokens_with_labels):
     styled_sentence = ""
 
     for token, label in tokens_with_labels:
+        token = html.escape(token)  # user input is rendered with unsafe_allow_html
         if label in label_colors:
             color = label_colors[label]
             styled_sentence += f"<span style='color: {color}; font-weight: bold; font-size:20px;'>{token}</span> "

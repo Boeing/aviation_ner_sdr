@@ -5,7 +5,10 @@
 '''
 import re
 from gliner import GLiNER
-from ner_tokenization import NerTokenization
+try:
+    from .ner_tokenization import NerTokenization
+except ImportError:  # run as a script / from streamlit_central.py
+    from ner_tokenization import NerTokenization
 
 class NERTagging:
     labels = ["b-prod", "i-prod", "b-loc", "i-loc", "b-pcon", "i-pcon", "b-sit", "i-sit", "b-act", "i-act", "b-bird", "i-bird", "b-flt", "i-flt"]
@@ -75,6 +78,9 @@ class NERTagging:
 
                     if temp_tag is None: # handle mislabels where parts start with I
                         temp_tag, temp_entity = self.strip_bi(tag), [token]  # reset
+                    elif self.strip_bi(tag) != temp_tag:  # I- of a different type starts a new entity
+                        d.setdefault(temp_tag, []).append(" ".join(temp_entity))
+                        temp_tag, temp_entity = self.strip_bi(tag), [token]
                     else:
                         temp_entity.append(token)
 

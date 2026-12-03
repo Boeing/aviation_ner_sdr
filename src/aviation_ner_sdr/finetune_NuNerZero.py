@@ -4,23 +4,28 @@
     Developed by Noushin Sahin, Boeing AI & ML
 '''
 
+import os
+
+# Must be set before CUDA is initialized, otherwise it has no effect.
+os.environ.setdefault("CUDA_VISIBLE_DEVICES", "1")
+
 import json
+from pathlib import Path
 from gliner import GLiNER
 import torch
 from tqdm import tqdm
 from transformers import get_cosine_schedule_with_warmup
-import os
 from types import SimpleNamespace
 
 torch.cuda.empty_cache()
 print(f"Number of available GPUs: {torch.cuda.device_count()}")
 for i in range(torch.cuda.device_count()):
     print(f"GPU {i}: {torch.cuda.get_device_name(i)}")
-os.environ["CUDA_VISIBLE_DEVICES"] = "1"
 device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
-print(f"Current GPU device name: {torch.cuda.get_device_name(0)}")
+if torch.cuda.is_available():
+    print(f"Current GPU device name: {torch.cuda.get_device_name(0)}")
 print(f"Using device: {device}")
-train_path = "../../Dataset/BIO/train.10.23.bio.json"  # your data or dataset from https://github.com/urchade/GLiNER/blob/main/examples/sample_data.json
+train_path = Path(__file__).resolve().parents[2] / "Dataset" / "BIO" / "train.10.23.bio.json"  # your data or dataset from https://github.com/urchade/GLiNER/blob/main/examples/sample_data.json
 
 with open(train_path, "r") as f:
     data = json.load(f)
@@ -47,7 +52,7 @@ def save_model(current_model, path):
     torch.save(dict_save, path)
 
 def load_model(path, model_name=None):
-    dict_load = torch.load(path, map_location=torch.device('cuda'))
+    dict_load = torch.load(path, map_location=device)
     config = dict_load["config"]
 
     print(f"'{config.model_name}' should be available for local processing")
@@ -71,7 +76,7 @@ config = SimpleNamespace(
 
     max_len=1024, # maximum sentence length, 2048 for NuNerZero_long_context
     save_directory="logs", # log dir
-    device='cuda', # training device - cpu or cuda
+    device=device.type, # training device - cpu or cuda
 
     warmup_ratio=0.1, # keep other parameters unchanged
     lr_encoder=1e-5,
@@ -162,7 +167,8 @@ def train(model, config, train_data, eval_data=None):
 
 
 eval_data = {
-    "entity_types": ["B-prod", "I-prod", "B-loc", "I-loc", "B-pcon", "I-pcon", "B-sit", "I-sit", "B-act", "I-act", "B-bird", "I-bird", "B-flt", "I-flt"],
+    # must match the lower-cased labels used in the training data above
+    "entity_types": ["b-prod", "i-prod", "b-loc", "i-loc", "b-pcon", "i-pcon", "b-sit", "i-sit", "b-act", "i-act", "b-bird", "i-bird", "b-flt", "i-flt"],
     "samples": data[:10]
 }
 
