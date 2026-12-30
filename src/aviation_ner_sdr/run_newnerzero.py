@@ -10,7 +10,7 @@ from ner_tokenization import NerTokenization
 class NERTagging:
     labels = ["b-prod", "i-prod", "b-loc", "i-loc", "b-pcon", "i-pcon", "b-sit", "i-sit", "b-act", "i-act", "b-bird", "i-bird", "b-flt", "i-flt"]
 
-    # TODO: refactor to make the input path as optional,  if model path is not passed in use Huggingface
+    # TODO: refactor to make the input path optional,  if model path is not passed in use Huggingface
     def __init__(self, model_path):
         self.model = GLiNER.from_pretrained(model_path, local_files_only=True)
         self.tokenizer = NerTokenization()
