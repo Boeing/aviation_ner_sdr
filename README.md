@@ -1,11 +1,11 @@
 ## aviation_ner_sdr
-:rocket: This is the source code to fine-tuning a transformer based model to identify and extract aviation hazards associated with product factors from Service Difficulty Reports.  The work is a collaboration between FAA and Boeing data scientist teams.   The NER model will enhance searchability and facilitate clustering and trend analysis of safety events.
+:rocket: This is the source code for fine-tuning a transformer based model to identify and extract aviation hazards associated with product factors from Service Difficulty Reports.  The work is a collaboration between FAA and Boeing data scientist teams.   The NER model will enhance searchability and facilitate clustering and trend analysis of safety events.
 
-SDRs are submitted via the [service difficulty reporting system](https://sdrs.faa.gov/) operators or certified repair stations as a means to document and share information with the aviation community about failures, malfunctions, or defects of aeronautical products. The free-form text description field often contains valuable COS-related information, however it lacks predictable grammatical structure and is not in any way standardized. Additionally, it can contain typographical errors, part numbers, abbreviations, and references to specific sections of maintenance manuals or operating procedures, making it difficult to reliably extract this information with regular expressions or language models designed to take in clean, full sentences as input. 
+SDRs are submitted via the [service difficulty reporting system](https://sdrs.faa.gov/) by operators or certified repair stations as a means to document and share information with the aviation community about failures, malfunctions, or defects of aeronautical products. The free-form text description field often contains valuable COS-related information, however it lacks predictable grammatical structure and is not in any way standardized. Additionally, it can contain typographical errors, part numbers, abbreviations, and references to specific sections of maintenance manuals or operating procedures, making it difficult to reliably extract this information with regular expressions or language models designed to take in clean, full sentences as input. 
 
 Entity	Definition
 Flight Phase
-(FLT)	It references to the IATA taxonomy that focuses on safety management.  IATA includes flight planning and ground servicing phases since these phases can directly impact a flight.
+(FLT)	It refers to the IATA taxonomy that focuses on safety management.  IATA includes flight planning and ground servicing phases since these phases can directly impact a flight.
 
 Product Location
 (LOC)	A location within the airplane and directional information which disambiguates one Product Factor from another or helps to identify each aircraft component specifically

@@ -25,7 +25,7 @@ train_path = "../../Dataset/BIO/train.10.23.bio.json"  # your data or dataset fr
 with open(train_path, "r") as f:
     data = json.load(f)
 
-# converting entities-level data to token-level data
+# converting entity-level data to token-level data
 new_data = []
 for d in data:
     new_ner = []
@@ -65,7 +65,7 @@ model = GLiNER.from_pretrained("nuZeroModel", local_files_only=True)
 
 # Define the hyperparameters in a config variable
 config = SimpleNamespace(
-    num_steps=1000, # regualte number train, eval steps depending on the data size
+    num_steps=1000, # regulate number of train, eval steps depending on the data size
     eval_every=500,
     train_batch_size=8, # regulate batch size depending on GPU memory available
 

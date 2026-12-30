@@ -10,7 +10,7 @@ from run_newnerzero import NERTagging
 # tasklist | findstr streamlit
 # taskkill /PID 26564 /F
 
-# TODO: refactor to make the input path as optional,  if model path is not passed in use Huggingface
+# TODO: refactor to make the input path optional,  if model path is not passed in use Huggingface
 @st.cache_resource
 def load_model():
     model_path = r"\NERStreamlit\models\nunerzero_bio"
